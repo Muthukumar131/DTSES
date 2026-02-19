@@ -1,0 +1,32 @@
+--- DB DUMP START ---
+Users named 'sudharsan': 3
+ - User: sudharsan, ID: 6992e44c690d8bba13b2998b, Email: sudharsan23@gmail.com
+ - User: sudharsan, ID: 6996a4d3a6f52a6b9b4a0e05, Email: sudha123@gmail.com
+ - User: sudharsan, ID: 6996a578a6f52a6b9b4a0e1f, Email: sudha12@gmail.com
+
+Total Courses: 12
+ - Course: undefined, ID: 6993ead844ee0e38274298bb
+ - Course: undefined, ID: 6993ead844ee0e38274298bc
+ - Course: undefined, ID: 6993ead844ee0e38274298bd
+ - Course: undefined, ID: 6993ead844ee0e38274298be
+ - Course: undefined, ID: 6993ead844ee0e38274298bf
+ - Course: undefined, ID: 6993ead844ee0e38274298c0
+ - Course: undefined, ID: 6993ead844ee0e38274298c1
+ - Course: undefined, ID: 6993ead844ee0e38274298c2
+ - Course: undefined, ID: 69954254857d590c0ef72357
+ - Course: data stucture and algorithm, ID: 6996a525a6f52a6b9b4a0e13
+ - Course: introduction to netwoking, ID: 6996abda0b1235267614c3b7
+ - Course: introduction to operating system, ID: 6996ac240b1235267614c3bc
+
+--- Checking Feedbacks for Student: 6992e44c690d8bba13b2998b ---
+Feedbacks found: 0
+
+--- Checking Feedbacks for Student: 6996a4d3a6f52a6b9b4a0e05 ---
+Feedbacks found: 0
+
+--- Checking Feedbacks for Student: 6996a578a6f52a6b9b4a0e1f ---
+Feedbacks found: 1
+   Feedback 6996a5aca6f52a6b9b4a0e28: Course 6996a525a6f52a6b9b4a0e13
+
+--- ALL FEEDBACKS IN DB ---
+Feedback 6996a5aca6f52a6b9b4a0e28: Student 6996a578a6f52a6b9b4a0e1f, Course 6996a525a6f52a6b9b4a0e13
