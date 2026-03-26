@@ -4,6 +4,8 @@ import AuthContext from '../context/AuthContext';
 import CourseCard from '../components/CourseCard';
 import axios from 'axios';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import LectureManager from '../components/LectureManager';
+import QuizManager from '../components/QuizManager';
 
 const TeacherDashboard = () => {
     const { user } = useContext(AuthContext);
@@ -12,6 +14,11 @@ const TeacherDashboard = () => {
     const [courseName, setCourseName] = useState('');
     const [strategyType, setStrategyType] = useState('Lecture');
     const [loading, setLoading] = useState(true);
+
+    const [isLectureManagerOpen, setIsLectureManagerOpen] = useState(false);
+    const [isQuizManagerOpen, setIsQuizManagerOpen] = useState(false);
+    const [managingCourseId, setManagingCourseId] = useState(null);
+    const [managingCourseName, setManagingCourseName] = useState('');
 
     useEffect(() => {
         fetchCourses();
@@ -25,7 +32,7 @@ const TeacherDashboard = () => {
                     Authorization: `Bearer ${token}`
                 }
             };
-            const { data } = await axios.get('http://localhost:5000/api/courses', config);
+            const { data } = await axios.get('/api/courses', config);
             setCourses(data);
             setLoading(false);
         } catch (error) {
@@ -45,7 +52,7 @@ const TeacherDashboard = () => {
             };
 
             const { data } = await axios.post(
-                'http://localhost:5000/api/courses',
+                '/api/courses',
                 { courseName, strategyType },
                 config
             );
@@ -69,6 +76,7 @@ const TeacherDashboard = () => {
 
     // Analytics State
     const [analyticsData, setAnalyticsData] = useState(null);
+    const [lectureAnalyticsData, setLectureAnalyticsData] = useState(null);
     const [isAnalyticsModalOpen, setIsAnalyticsModalOpen] = useState(false);
 
     // Import charts (assuming Recharts is installed)
@@ -87,13 +95,25 @@ const TeacherDashboard = () => {
                     Authorization: `Bearer ${token}`
                 }
             };
-            const { data } = await axios.get(`http://localhost:5000/api/feedback/course/${courseId}`, config);
+            const { data } = await axios.get(`/api/feedback/course/${courseId}`, config);
             setFeedbackList(data);
             setIsFeedbackModalOpen(true);
         } catch (error) {
             console.error('Error fetching feedback:', error);
             alert('Failed to fetch feedback details.');
         }
+    };
+
+    const handleManageLectures = (courseId, courseName) => {
+        setManagingCourseId(courseId);
+        setManagingCourseName(courseName);
+        setIsLectureManagerOpen(true);
+    };
+
+    const handleManageQuizzes = (courseId, courseName) => {
+        setManagingCourseId(courseId);
+        setManagingCourseName(courseName);
+        setIsQuizManagerOpen(true);
     };
 
     const handleViewAnalytics = async (courseId, courseName) => {
@@ -107,14 +127,17 @@ const TeacherDashboard = () => {
             };
 
             // Fetch Analytics
-            const analyticsReq = axios.get(`http://localhost:5000/api/feedback/course/${courseId}/analytics`, config);
+            const analyticsReq = axios.get(`/api/feedback/course/${courseId}/analytics`, config);
             // Fetch Feedback List
-            const feedbackReq = axios.get(`http://localhost:5000/api/feedback/course/${courseId}`, config);
+            const feedbackReq = axios.get(`/api/feedback/course/${courseId}`, config);
+            // Fetch Lecture Analytics
+            const lectureAnalyticsReq = axios.get(`/api/lectures/course/${courseId}/analytics`, config);
 
-            const [analyticsRes, feedbackRes] = await Promise.all([analyticsReq, feedbackReq]);
+            const [analyticsRes, feedbackRes, lectureAnalyticsRes] = await Promise.all([analyticsReq, feedbackReq, lectureAnalyticsReq]);
 
             setAnalyticsData(analyticsRes.data);
             setFeedbackList(feedbackRes.data);
+            setLectureAnalyticsData(lectureAnalyticsRes.data);
             setIsAnalyticsModalOpen(true);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -123,12 +146,12 @@ const TeacherDashboard = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 flex">
             <Navbar />
-            <div className="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8 mt-16">
+            <div className="flex-1 pt-24 pb-10 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
 
                 {/* Header Section */}
-                <div className="md:flex md:items-center md:justify-between px-4 sm:px-0 mb-8">
+                <div className="md:flex md:items-center md:justify-between px-4 sm:px-0 mb-8 text-left">
                     <div className="flex-1 min-w-0">
                         <h2 className="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
                             Teacher Dashboard
@@ -163,6 +186,8 @@ const TeacherDashboard = () => {
                                     <CourseCard
                                         course={course}
                                         onViewAnalytics={handleViewAnalytics}
+                                        onManageLectures={course.strategyType !== 'Gamified Learning' ? handleManageLectures : undefined}
+                                        onManageQuizzes={course.strategyType === 'Gamified Learning' ? handleManageQuizzes : undefined}
                                     />
                                     {/* Button removed */}
                                 </div>
@@ -355,11 +380,44 @@ const TeacherDashboard = () => {
                                         )}
                                     </div>
                                 </div>
+
+                                {/* Lecture Analytics Section */}
+                                <div className="border-t border-gray-200 pt-6 mt-8">
+                                    <h4 className="text-lg leading-6 font-medium text-gray-900 mb-4">Lecture Engagement</h4>
+                                    {lectureAnalyticsData && lectureAnalyticsData.length > 0 ? (
+                                        <div className="space-y-4">
+                                            {lectureAnalyticsData.map(la => (
+                                                <div key={la.lecture._id} className="bg-gray-50 p-4 rounded-md border border-gray-200">
+                                                    <h5 className="font-bold text-indigo-700">{la.lecture.title} <span className="text-sm font-normal text-gray-500">({la.lecture.type})</span></h5>
+                                                    <div className="grid grid-cols-3 gap-4 mt-3">
+                                                        <div className="bg-white p-3 rounded shadow-sm text-center">
+                                                            <p className="text-xs text-gray-500 uppercase tracking-wide">Avg Time</p>
+                                                            <p className="font-semibold text-lg">{(la.avgTimeSpent / 60).toFixed(1)} min</p>
+                                                        </div>
+                                                        <div className="bg-white p-3 rounded shadow-sm text-center">
+                                                            <p className="text-xs text-gray-500 uppercase tracking-wide">Students</p>
+                                                            <p className="font-semibold text-lg">{la.totalStudents}</p>
+                                                        </div>
+                                                        <div className="bg-white p-3 rounded shadow-sm text-center">
+                                                            <p className="text-xs text-gray-500 uppercase tracking-wide">Avg Rating</p>
+                                                            <p className="font-semibold text-lg">{la.avgRating ? la.avgRating.toFixed(1) + '/5' : 'N/A'}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="text-gray-500 italic">No lecture engagement data available.</p>
+                                    )}
+                                </div>
                             </div>
-                            <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <div className="bg-gray-50 px-4 py-3 sm:px-6 flex justify-between">
+                                <div className="text-sm text-indigo-600 self-center font-medium">
+                                    Tip: Review engaging lectures to identify best practices.
+                                </div>
                                 <button
                                     type="button"
-                                    className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm"
+                                    className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:w-auto sm:text-sm"
                                     onClick={() => setIsAnalyticsModalOpen(false)}
                                 >
                                     Close
@@ -368,6 +426,22 @@ const TeacherDashboard = () => {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {isLectureManagerOpen && managingCourseId && (
+                <LectureManager
+                    courseId={managingCourseId}
+                    courseName={managingCourseName}
+                    onClose={() => setIsLectureManagerOpen(false)}
+                />
+            )}
+
+            {isQuizManagerOpen && managingCourseId && (
+                <QuizManager
+                    courseId={managingCourseId}
+                    courseName={managingCourseName}
+                    onClose={() => setIsQuizManagerOpen(false)}
+                />
             )}
 
         </div>

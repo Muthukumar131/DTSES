@@ -154,12 +154,10 @@ const getCourseFeedback = asyncHandler(async (req, res) => {
         throw new Error('Not authorized to view feedback for this course');
     }
 
-    console.log(`Fetching feedback for course: ${courseId}`);
     const feedbacks = await Feedback.find({ courseId: new mongoose.Types.ObjectId(courseId) })
         .populate('studentId', 'name email')
         .sort({ createdAt: -1 });
 
-    console.log(`Found ${feedbacks.length} feedbacks`);
     res.status(200).json(feedbacks);
 });
 

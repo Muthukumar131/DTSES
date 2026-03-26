@@ -34,7 +34,7 @@ const AdminDashboard = () => {
                     Authorization: `Bearer ${token}`
                 }
             };
-            const { data } = await axios.get('http://localhost:5000/api/feedback/analytics', config);
+            const { data } = await axios.get('/api/feedback/analytics', config);
             setAnalytics(data.analytics);
             setSuggestions(data.suggestions);
             setLoading(false);
@@ -71,9 +71,9 @@ const AdminDashboard = () => {
     const COLORS = ['#10B981', '#EF4444', '#F59E0B'];
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 flex">
             <Navbar />
-            <div className="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8 mt-16">
+            <div className="flex-1 pt-24 pb-10 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
                 <div className="px-4 sm:px-0 mb-8">
                     <h1 className="text-3xl font-bold text-gray-900">Admin Overview</h1>
                     <p className="mt-2 text-sm text-gray-600">Analyze the effectiveness of teaching strategies across the institute.</p>

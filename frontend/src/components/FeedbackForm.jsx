@@ -28,7 +28,7 @@ const FeedbackForm = ({ courseId, onCancel, onSuccess }) => {
             };
 
             await axios.post(
-                'http://localhost:5000/api/feedback',
+                '/api/feedback',
                 { courseId, ratings, comment },
                 config
             );

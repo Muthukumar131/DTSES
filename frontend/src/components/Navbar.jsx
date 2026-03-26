@@ -12,34 +12,37 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="bg-white border-b border-gray-200 fixed w-full z-30 top-0">
+        <nav className="bg-white border-b border-gray-200 fixed w-full z-30 top-0 left-0 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between h-16">
-                    <div className="flex">
-                        <Link to="/" className="flex-shrink-0 flex items-center">
-                            <span className="text-xl font-bold text-indigo-600 tracking-tight">DTSES</span>
+                <div className="flex justify-between items-center h-16">
+                    {/* Logo Area */}
+                    <div className="flex-shrink-0 flex items-center">
+                        <Link to="/" className="text-2xl font-bold text-indigo-600 tracking-tight">
+                            DTSES
                         </Link>
                     </div>
-                    <div className="flex items-center space-x-4">
+
+                    {/* Navigation Links Area */}
+                    <div className="flex items-center space-x-2 sm:space-x-4">
                         {user ? (
                             <>
-                                <span className="text-gray-700 font-medium">Hello, {user.name}</span>
-                                <Link to="/dashboard" className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                                <span className="text-gray-900 text-sm font-medium hidden sm:block mr-2">Hello, {user.name}</span>
+                                <Link to="/dashboard" className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-500 hover:text-white transition-colors">
                                     Dashboard
                                 </Link>
                                 <button
                                     onClick={handleLogout}
-                                    className="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                                    className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-500 hover:text-white transition-colors"
                                 >
                                     Logout
                                 </button>
                             </>
                         ) : (
                             <>
-                                <Link to="/login" className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                                <Link to="/login" className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-500 hover:text-white transition-colors">
                                     Login
                                 </Link>
-                                <Link to="/register" className="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm">
+                                <Link to="/register" className="px-3 py-2 rounded-md text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
                                     Get Started
                                 </Link>
                             </>
