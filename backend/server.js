@@ -25,7 +25,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Serve frontend statically
 app.use(express.static(path.join(__dirname, '../frontend/dist')));
-app.get('*', (req, res) => {
+app.get(/.*/, (req, res) => {
     // Exclude API routes from returning index.html
     if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return res.status(404).json({ message: 'Not Found' });
     res.sendFile(path.resolve(__dirname, '../frontend/dist/index.html'));
